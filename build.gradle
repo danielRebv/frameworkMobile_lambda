@@ -1,0 +1,57 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.mobile'
+version = '1.0-SNAPSHOT'
+
+java{
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
+    testImplementation 'io.cucumber:cucumber-java:7.34.2'
+    testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.34.2'
+    implementation 'org.seleniumhq.selenium:selenium-java:4.41.0'
+    implementation 'io.appium:java-client:10.1.0'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'ch.qos.logback:logback-classic:1.5.32'
+    testImplementation 'com.aventstack:extentreports:5.1.1'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.register('testMobile', Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    outputs.upToDateWhen { false }
+    def platform = System.getProperty("platform", "Android")
+    def execution = System.getProperty("execution", "LOCAL")
+    def tags = System.getProperty("tags", "")
+
+    systemProperty "platform", platform
+    systemProperty "execution", execution
+    systemProperty "cucumber.filter.tags", tags
+
+    systemProperty "cucumber.execution.parallel.enabled",
+            System.getProperty("parallel", "false")
+
+    systemProperty "cucumber.execution.parallel.config.fixed.parallelism",
+            System.getProperty("threads", "1")
+}
+
+
